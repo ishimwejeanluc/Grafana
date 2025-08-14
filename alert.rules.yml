@@ -1,0 +1,23 @@
+
+groups:
+  - name: disk_alerts
+    rules:
+      # Alert for general disk usage > 90%
+      - alert: DiskSpaceHigh
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk space is above 90% on {{ $labels.instance }}"
+          description: "The disk on {{ $labels.instance }} (mount: {{ $labels.mountpoint }}) has used more than 90% capacity."
+
+      # Alert for a specific volume, e.g., /data
+      - alert: DataVolumeHigh
+        expr: (node_filesystem_avail_bytes{mountpoint="/data"} / node_filesystem_size_bytes{mountpoint="/data"}) * 100 < 10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk space on /data is above 90%"
+          description: "The /data volume on {{ $labels.instance }} has used more than 90% capacity."
